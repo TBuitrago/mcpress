@@ -1,5 +1,4 @@
 === MCPress ===
-Contributors: tbadigitals
 Tags: mcp, ai, claude, chatgpt, automation
 Requires at least: 6.3
 Tested up to: 6.9

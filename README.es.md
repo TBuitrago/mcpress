@@ -7,7 +7,6 @@
 **Tu IA maneja WordPress. Tú pones las reglas.**
 
 Conecta tu IA con WordPress por MCP. Tú decides cuánto control le das: con tu aprobación previa o en automático.
-Un producto de [TBA Digitals](https://tbadigitals.com) · [mcpress.tbadigitals.com](https://mcpress.tbadigitals.com)
 
 ## Qué es
 

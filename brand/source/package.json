@@ -1,7 +1,7 @@
 {
   "name": "mcpress-brand",
   "private": true,
-  "description": "Generador de la marca MCPress (by TBA Digitals)",
+  "description": "Generador de la marca MCPress",
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.0.0",
     "@fontsource/poppins": "^5.0.0",

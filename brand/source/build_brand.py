@@ -16,9 +16,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'out', 'brand')
 
 # ───────────────────────── Tokens ─────────────────────────
 C = {
-    'ink':        '#0D1A2E',   # Tinta  (navy TBA)
-    'paper':      '#F4F1EA',   # Papel  (crema TBA)
-    'signal':     '#415BF7',   # Señal  (azul eléctrico TBA)
+    'ink':        '#0D1A2E',   # Tinta  (navy)
+    'paper':      '#F4F1EA',   # Papel  (crema)
+    'signal':     '#415BF7',   # Señal  (azul eléctrico)
     'glow':       '#7B8DFF',   # Señal sobre oscuro / destello
     'signalDeep': '#2E44D6',   # Señal presionada (hover/active)
     'muted':      '#47526B',
@@ -127,34 +127,14 @@ def wordmark_body(color, cls_prefix='wm'):
         parts.append(f'<path class="{cls_prefix}-l {cls_prefix}-l{i}" d="{d}" fill="{color}"/>')
     return ''.join(parts)
 
-# Descriptor "by TBA Digitals"
-DESC_TEXT = 'BY TBA DIGITALS'
-DESC_SIZE = 1000
-DESC, DESC_W = glyphs(DESC_TEXT, fam='plex', w=500, tracking=160)
-DESC_CAP = 698 * DESC_SIZE / 1000   # altura de mayúsculas Plex Mono ≈ 0.698 em
-
-def descriptor_body(text_color, sq_color):
-    sq = DESC_CAP
-    gapx = 0.62 * DESC_SIZE * 0.62
-    parts = [f'<rect class="ds-sq" x="0" y="{-sq:.1f}" width="{sq:.1f}" height="{sq:.1f}" fill="{sq_color}"/>',
-             f'<g transform="translate({sq + gapx:.1f} 0)"><g class="ds-tx">']
-    for ch, d, x, adv in DESC:
-        if d: parts.append(f'<path d="{d}" fill="{text_color}"/>')
-    parts.append('</g></g>')
-    total_w = sq + gapx + DESC_W
-    return ''.join(parts), total_w
-
 # ───────────────────────── Composición de lockups ─────────────────────────
 WM_SIZE = 0.74          # tamaño de fuente del wordmark relativo a la caja del símbolo (1000 → 800)
 GAP_SYM_WM = 190        # espacio entre la cara de la tecla y la m del wordmark
-DESC_SCALE = 0.128      # tamaño del descriptor relativo a la caja (1000 → 118)
 
-def lockup(kind='horizontal', theme='light', endorsed=False, uid='lk', mono=None, pad=40):
+def lockup(kind='horizontal', theme='light', uid='lk', mono=None, pad=40):
     """Devuelve (svg_inner, viewBox) en unidades de la caja del símbolo."""
     wm_color = C['ink'] if theme == 'light' else C['paper']
-    desc_color = C['muted'] if theme == 'light' else C['mutedDark']
-    sq_color = C['signal']
-    if mono: wm_color = desc_color = sq_color = mono
+    if mono: wm_color = mono
     def sym(): return symbol_body(theme, uid, mono=mono)
     s = WM_SIZE
     x0, y0, x1, y1 = WM_INK
@@ -167,13 +147,6 @@ def lockup(kind='horizontal', theme='light', endorsed=False, uid='lk', mono=None
                 f'<g class="lk-wm" transform="translate({wm_x:.1f} {base:.1f}) scale({s})">{wordmark_body(wm_color)}</g>']
         right = wm_x + x1 * s
         bottom = base + y1 * s
-        if endorsed:
-            dbody, dw = descriptor_body(desc_color, sq_color)
-            ds = DESC_SCALE
-            dx = right - dw * ds
-            dy = base + y1 * s   # línea base del descriptor = fondo de la p
-            body.append(f'<g class="lk-ds" transform="translate({dx:.1f} {dy:.1f}) scale({ds})">{dbody}</g>')
-            bottom = max(bottom, dy)
         vb = (KX - pad, KY - pad, right - KX + 2 * pad, max(bottom, KY + KH + KD) - KY + 2 * pad)
         return ''.join(body), vb
     if kind == 'stacked':
@@ -185,13 +158,6 @@ def lockup(kind='horizontal', theme='light', endorsed=False, uid='lk', mono=None
         body = [f'<g class="lk-sym">{sym()}</g>',
                 f'<g class="lk-wm" transform="translate({wm_x:.1f} {base:.1f}) scale({s})">{wordmark_body(wm_color)}</g>']
         bottom = base + y1 * s
-        if endorsed:
-            dbody, dw = descriptor_body(desc_color, sq_color)
-            ds = DESC_SCALE
-            dx = cx - dw * ds / 2
-            dy = bottom + 110 + DESC_CAP * ds
-            body.append(f'<g class="lk-ds" transform="translate({dx:.1f} {dy:.1f}) scale({ds})">{dbody}</g>')
-            bottom = dy
         left = min(KX, wm_x + x0 * s); right = max(KX + KW, wm_x + x1 * s)
         vb = (left - pad, KY - pad, right - left + 2 * pad, bottom - KY + 2 * pad)
         return ''.join(body), vb
@@ -247,7 +213,7 @@ BASE_CSS = ('.mk-ring,.wm-l,.ds-sq,.ds-tx,.mk-key,.mk-face{transform-box:fill-bo
             '.mk-ring{opacity:0}')
 REDUCED = '@media (prefers-reduced-motion:reduce){*{animation:none!important}}'
 
-def css_intro(with_wm=True, with_desc=False, lip_theme_color=None):
+def css_intro(with_wm=True, lip_theme_color=None):
     """Intro de una sola vez. Estado final = logo estático (y es lo que ve reduced-motion)."""
     T = 2.0 if with_wm else 1.5
     css = [BASE_CSS]
@@ -268,17 +234,10 @@ def css_intro(with_wm=True, with_desc=False, lip_theme_color=None):
                                                   (s0, 'opacity:0;transform:translateX(-170px)', EASE_OUT),
                                                   (s0 + 0.42, 'opacity:1;transform:translateX(0px)', 'linear')]))
             css.append(f'.wm-l{i}{{animation:wmIn{i} {T}s linear both}}')
-    if with_desc:
-        css.append(keyframes('dsSq', T, [(0, 'transform:scale(0)', 'linear'), (1.30, 'transform:scale(0)', SPRING),
-                                         (1.62, 'transform:scale(1)', 'linear')]))
-        css.append(keyframes('dsTx', T, [(0, 'opacity:0;transform:translateX(-260px)', 'linear'),
-                                         (1.40, 'opacity:0;transform:translateX(-260px)', EASE_OUT),
-                                         (1.86, 'opacity:1;transform:translateX(0px)', 'linear')]))
-        css.append(f'.ds-sq{{animation:dsSq {T}s linear both}}.ds-tx{{animation:dsTx {T}s linear both}}')
     css.append(REDUCED)
     return ''.join(css), T
 
-def css_loop(with_wm=True, with_desc=False, cycle=None):
+def css_loop(with_wm=True, cycle=None):
     """Bucle continuo sin cortes: la tecla se presiona y la señal recorre la palabra."""
     L = cycle or (3.6 if with_wm else 1.8)
     t_down = 0.25; t_hit = t_down + 0.12
@@ -296,12 +255,6 @@ def css_loop(with_wm=True, with_desc=False, cycle=None):
                                                     (s0 + 0.16, 'transform:translateY(-70px)', EASE_IO),
                                                     (s0 + 0.46, 'transform:translateY(0px)', 'linear')]))
             css.append(f'.wm-l{i}{{animation:wmWave{i} {L}s linear infinite}}')
-    if with_desc:
-        s_end = t_hit + 0.06 + 0.05 * len(WM) + 0.12
-        css.append(keyframes('dsPing', L, [(0, 'transform:scale(1)', 'linear'), (s_end, 'transform:scale(1)', EASE_OUT),
-                                           (s_end + 0.12, 'transform:scale(1.45)', EASE_IO),
-                                           (s_end + 0.42, 'transform:scale(1)', 'linear')]))
-        css.append(f'.ds-sq{{animation:dsPing {L}s linear infinite}}')
     css.append(REDUCED)
     return ''.join(css), L
 
@@ -335,23 +288,18 @@ def build():
     # Lockups
     for kind in ('horizontal', 'stacked'):
         for th in ('light', 'dark'):
-            for end in (False, True):
-                inner, vb = lockup(kind, th, end, uid=f'{kind[0]}{th}{int(end)}')
-                suffix = '-endorsed' if end else ''
-                files.append(write(f'logo/svg/mcpress-logo-{kind}{suffix}-{th}.svg', svg_doc(inner, vb, 'MCPress by TBA Digitals' if end else 'MCPress')))
+            inner, vb = lockup(kind, th, uid=f'{kind[0]}{th}0')
+            files.append(write(f'logo/svg/mcpress-logo-{kind}-{th}.svg', svg_doc(inner, vb, 'MCPress')))
     for name, col in (('ink', C['ink']), ('white', '#FFFFFF')):
-        inner, vb = lockup('horizontal', 'light', True, uid=f'hm{name}', mono=col)
-        files.append(write(f'logo/svg/mcpress-logo-horizontal-endorsed-mono-{name}.svg', svg_doc(inner, vb, 'MCPress by TBA Digitals')))
+        inner, vb = lockup('horizontal', 'light', uid=f'hm{name}', mono=col)
+        files.append(write(f'logo/svg/mcpress-logo-horizontal-mono-{name}.svg', svg_doc(inner, vb, 'MCPress')))
     # Animados
     for th in ('light', 'dark'):
-        inner, vb = lockup('horizontal', th, True, uid=f'ai{th}', pad=90)
-        css, _ = css_intro(True, True)
-        files.append(write(f'logo/animated/mcpress-logo-intro-{th}.svg', svg_doc(inner, vb, 'MCPress by TBA Digitals', css)))
-        css, _ = css_loop(True, True)
-        files.append(write(f'logo/animated/mcpress-logo-loop-{th}.svg', svg_doc(inner, vb, 'MCPress by TBA Digitals', css)))
-        inner, vb = lockup('horizontal', th, False, uid=f'an{th}', pad=90)
-        css, _ = css_intro(True, False)
-        files.append(write(f'logo/animated/mcpress-logo-intro-plain-{th}.svg', svg_doc(inner, vb, 'MCPress', css)))
+        inner, vb = lockup('horizontal', th, uid=f'ai{th}', pad=90)
+        css, _ = css_intro(True)
+        files.append(write(f'logo/animated/mcpress-logo-intro-{th}.svg', svg_doc(inner, vb, 'MCPress', css)))
+        css, _ = css_loop(True)
+        files.append(write(f'logo/animated/mcpress-logo-loop-{th}.svg', svg_doc(inner, vb, 'MCPress', css)))
         css, _ = css_intro(False)
         files.append(write(f'logo/animated/mcpress-symbol-intro-{th}.svg', svg_doc(symbol_body(th, f'si{th}'), SYM_VB_SQ, 'MCPress', css)))
         css, _ = css_loop(False)
@@ -361,24 +309,24 @@ def build():
 if __name__ == '__main__':
     fs = build()
     print(len(fs), 'archivos en', OUT)
-    print('WM ink', WM_INK, 'width', WM_W, 'desc width', DESC_W)
+    print('WM ink', WM_INK, 'width', WM_W)
 
 # ───────────────────────── Snippet para la web ─────────────────────────
-def embed_html(theme='light', endorsed=False):
+def embed_html(theme='light'):
     import re
-    inner, vb = lockup('horizontal', theme, endorsed, uid=f'emb{theme}', pad=90)
-    intro, T = css_intro(True, endorsed)
-    hover, L = css_loop(True, endorsed, cycle=1.4)
+    inner, vb = lockup('horizontal', theme, uid=f'emb{theme}', pad=90)
+    intro, T = css_intro(True)
+    hover, L = css_loop(True, cycle=1.4)
     def scope(css, pre, state=''):
         css = css.replace(BASE_CSS, '').replace(REDUCED, '')
         css = re.sub(r'@keyframes (\w+)', lambda m: f'@keyframes {pre}{m.group(1)}', css)
         css = re.sub(r'animation:(\w+) ', lambda m: f'animation:{pre}{m.group(1)} ', css)
-        css = re.sub(r'(?<![\w-])\.(mk-|wm-l|ds-)', lambda m: f'.mcpress-logo{state} .{m.group(1)}', css)
+        css = re.sub(r'(?<![\w-])\.(mk-|wm-l)', lambda m: f'.mcpress-logo{state} .{m.group(1)}', css)
         return css
     css_intro_s = scope(intro, 'mcpress-')
     css_hover_s = scope(hover, 'mcpress-hp-', '.is-pressing').replace(' infinite', ' 1 both')
     base = ('.mcpress-logo{display:inline-block;line-height:0}.mcpress-logo svg{height:100%;width:auto;display:block;overflow:visible}'
-            '.mcpress-logo .mk-ring,.mcpress-logo .wm-l,.mcpress-logo .ds-sq,.mcpress-logo .ds-tx,.mcpress-logo .mk-key,.mcpress-logo .mk-face'
+            '.mcpress-logo .mk-ring,.mcpress-logo .wm-l,.mcpress-logo .mk-key,.mcpress-logo .mk-face'
             '{transform-box:fill-box;transform-origin:50% 50%}.mcpress-logo .mk-ring{opacity:0}')
     ready = '.mcpress-logo.is-ready *{animation:none}'
     reduced = '@media (prefers-reduced-motion:reduce){.mcpress-logo *{animation:none!important}}'
@@ -392,7 +340,7 @@ def embed_html(theme='light', endorsed=False):
     return ('<!-- MCPress · logo animado para la web (header o hero).\n'
             '     Intro de 2 s al cargar; al pasar el cursor la tecla se vuelve a presionar.\n'
             '     Respeta prefers-reduced-motion (muestra el logo estático). Ajusta la altura con .mcpress-logo{height:…} -->\n'
-            f'<a class="mcpress-logo" href="/" aria-label="MCPress by TBA Digitals — inicio" style="height:{96 if endorsed else 44}px">\n{svg}\n</a>\n'
+            f'<a class="mcpress-logo" href="/" aria-label="MCPress — inicio" style="height:44px">\n{svg}\n</a>\n'
             f'<style>{base}{css_intro_s}{ready}{css_hover_s}{reduced}</style>\n<script>{js}</script>\n')
 
 def favicon_svg():
@@ -401,7 +349,7 @@ def favicon_svg():
     return svg_doc(body, (60, 50, 880, 900), 'MCPress', css=dark)
 
 def tokens_css():
-    lines = [':root{', '  /* MCPress · tokens de marca (sub-marca de TBA Digitals) */']
+    lines = [':root{', '  /* MCPress · tokens de marca */']
     names = {'ink': 'tinta', 'paper': 'papel', 'signal': 'senal', 'glow': 'senal-clara', 'signalDeep': 'senal-presionada',
              'muted': 'texto-suave', 'mutedDark': 'texto-suave-oscuro', 'line': 'linea', 'approve': 'aprobado',
              'pending': 'pendiente', 'reject': 'rechazado', 'white': 'blanco'}
@@ -427,8 +375,7 @@ def tokens_css():
 
 def build_extras():
     for th in ('light', 'dark'):
-        write(f'logo/animated/embed/mcpress-logo-header-{th}.html', embed_html(th, False))
-        write(f'logo/animated/embed/mcpress-logo-hero-{th}.html', embed_html(th, True))
+        write(f'logo/animated/embed/mcpress-logo-header-{th}.html', embed_html(th))
     write('web/favicon.svg', favicon_svg())
     write('wordpress-org/icon.svg', svg_doc(f'<rect width="1000" height="1000" fill="{C["paper"]}"/>'
                                            f'<g transform="translate(80 70) scale(.84)">{symbol_body("light", "wpo")}</g>', (0, 0, 1000, 1000), 'MCPress'))

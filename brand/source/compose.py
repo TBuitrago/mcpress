@@ -100,7 +100,7 @@ def banner(w, h, lang='en'):
     return body
 
 def og(w=1200, h=630):
-    lk = raw(B.lockup('horizontal', 'light', True, uid='og'), 430)
+    lk = raw(B.lockup('horizontal', 'light', uid='og'), 430)
     hero = key_svg('light', 470, pressed=True, rings=3)
     return f'''
 <div style="position:absolute;inset:0;background:{C['paper']}"></div>
@@ -110,7 +110,7 @@ def og(w=1200, h=630):
   <div style="font:800 64px/1.04 Poppins;letter-spacing:-.03em">Tu IA maneja WordPress.<br>Tú pones las <span style="color:{C['signal']}">reglas</span>.</div>
   <div style="font:400 25px/1.45 Poppins;color:{C['muted']};margin-top:26px;max-width:560px">Conecta Claude, ChatGPT o Cursor por MCP. Con tu aprobación o en automático.</div>
 </div>
-<div style="position:absolute;left:80px;bottom:56px;font:500 21px Plex;letter-spacing:.08em;color:{C['ink']}">{sq(14)}mcpress.tbadigitals.com</div>'''
+<div style="position:absolute;left:80px;bottom:56px;font:500 21px Plex;letter-spacing:.08em;color:{C['ink']}">{sq(14)}github.com/TBuitrago/mcpress</div>'''
 
 def build():
     jobs = []
@@ -131,10 +131,10 @@ def build():
     jobs.append(page('avatar-light', 800, 800, centered_symbol('light', 800, 0.58, C['paper']), C['paper']) + ('social/avatar-800-light.png',))
     # PNG de logos
     for th, bg in (('light', 'transparent'), ('dark', 'transparent')):
-        for kind, end, w in (('horizontal', True, 2400), ('horizontal', False, 2400), ('stacked', True, 1400)):
-            iv = B.lockup(kind, th, end, uid=uid())
+        for kind, w in (('horizontal', 2400), ('stacked', 1400)):
+            iv = B.lockup(kind, th, uid=uid())
             vb = iv[1]; hh = round(w * vb[3] / vb[2])
-            nm = f'mcpress-logo-{kind}{"-endorsed" if end else ""}-{th}'
+            nm = f'mcpress-logo-{kind}-{th}'
             jobs.append(page(nm, w, hh, raw(iv, w), bg) + (f'logo/png/{nm}.png',))
         jobs.append(page(f'sym-{th}', 1024, 1024, f'<div style="display:grid;place-items:center;width:1024px;height:1024px">{key_svg(th, 1024 * 0.94)}</div>', 'transparent') + (f'logo/png/mcpress-symbol-{th}-1024.png',))
     with open(os.path.join(CD, 'jobs.tsv'), 'w') as f:

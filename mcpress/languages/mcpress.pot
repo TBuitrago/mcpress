@@ -1,4 +1,4 @@
-# Copyright (C) TBA Digitals
+# Copyright (C) Tomas Buitrago
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""

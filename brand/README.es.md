@@ -2,7 +2,7 @@
 
 [English](README.md) · **Español**
 
-**MCPress** (by TBA Digitals · mcpress.tbadigitals.com) conecta tu IA con WordPress por MCP. La marca cuenta una sola idea: **tu IA maneja WordPress, tú pones las reglas.** El símbolo es una tecla con la "m"; presionarla es decidir: aprobar un cambio o soltar el control en modo automático.
+**MCPress** conecta tu IA con WordPress por MCP. La marca cuenta una sola idea: **tu IA maneja WordPress, tú pones las reglas.** El símbolo es una tecla con la "m"; presionarla es decidir: aprobar un cambio o soltar el control en modo automático.
 
 > Guía completa (tokens, voz, componentes y logo animado en vivo): sistema de diseño **MCPress** en Claude — https://claude.ai/artifact/CS5yfATi9jWdtJ6P7FAD2d
 
@@ -12,11 +12,11 @@
 
 | Carpeta | Contenido |
 |---|---|
-| `logo/svg/` | Símbolo (claro, oscuro, señal, una tinta), wordmark, lockups horizontal y apilado, con y sin firma "■ BY TBA DIGITALS". Todo contorneado. |
+| `logo/svg/` | Símbolo (claro, oscuro, señal, una tinta), wordmark, lockups horizontal y apilado (el horizontal también a una tinta). Todo contorneado. |
 | `logo/png/` | Los lockups a 2400 px y el símbolo a 1024 px, fondo transparente. |
 | `logo/animated/` | SVG animados: `intro` (2 s, una vez), `loop` (3,6 s, continuo), `symbol-intro`, `symbol-loader`. Funcionan dentro de `<img>` y respetan `prefers-reduced-motion`. |
 | `logo/animated/video/` | `mcpress-logo-loop-*.gif`, `mcpress-symbol-loader.gif`, `mcpress-logo-intro-*-1080p.mp4` y `mcpress-logo-intro-alpha.webm` (con transparencia, para editar video). |
-| `logo/animated/embed/` | Fragmentos HTML listos para pegar en la web: `header` (sin firma, 44 px) y `hero` (con firma). Intro al cargar y la tecla se vuelve a presionar al pasar el cursor. |
+| `logo/animated/embed/` | Fragmento HTML listo para pegar en la web: `header` (44 px). Intro al cargar y la tecla se vuelve a presionar al pasar el cursor. |
 | `wordpress-org/` | `icon-128x128.png`, `icon-256x256.png`, `icon.svg`, `banner-772x250.png`, `banner-1544x500.png` → van en la carpeta `assets/` del SVN del plugin. |
 | `web/` | `favicon.svg` (cambia a tecla crema en modo oscuro), `favicon.ico`, PNG 16–64, `apple-touch-icon.png`, `icon-192/512.png`, `og-image.png` 1200×630. |
 | `social/` | Avatar 800 px (oscuro y claro) y banner en español 1544×500. |
@@ -25,7 +25,7 @@
 
 ## Lo esencial
 
-**Colores** (heredados de TBA Digitals)
+**Colores**
 
 | Token | Hex | Uso |
 |---|---|---|
@@ -39,17 +39,17 @@
 
 **Escritura:** "MCPress" en texto corrido; "mcpress" en minúsculas solo en el logo. Tutea. Los botones dicen el verbo exacto ("Aprobar desinstalación", no "OK").
 
-**Logo:** versión `-light` sobre fondos claros, `-dark` sobre oscuros. Área libre mínima: media tecla alrededor. Tamaños mínimos: símbolo 16 px, horizontal 96 px de ancho, con firma 240 px. No recolorees la tecla, no cambies la "m", no añadas sombras ni degradados.
+**Logo:** versión `-light` sobre fondos claros, `-dark` sobre oscuros. Área libre mínima: media tecla alrededor. Tamaños mínimos: símbolo 16 px, horizontal 96 px de ancho. No recolorees la tecla, no cambies la "m", no añadas sombras ni degradados.
 
 ## El logo animado
 
-La tecla cae (0–0,46 s), se presiona (0,50 s), suelta un anillo azul (0,62 s) y la palabra "mcpress" sale de ella letra a letra (0,66–1,41 s); al final aparece la firma de TBA (1,30–1,86 s). Termina siempre en el logo estático.
+La tecla cae (0–0,46 s), se presiona (0,50 s), suelta un anillo azul (0,62 s) y la palabra "mcpress" sale de ella letra a letra (0,66–1,41 s). Termina siempre en el logo estático.
 
 ```html
 <!-- En un README o cualquier HTML -->
 <img src="brand/logo/animated/mcpress-logo-loop-light.svg" alt="MCPress" width="420">
 
-<!-- En el header de mcpress.tbadigitals.com: pega el contenido de -->
+<!-- En el header de tu web: pega el contenido de -->
 <!-- brand/logo/animated/embed/mcpress-logo-header-light.html -->
 ```
 

@@ -7,7 +7,6 @@
 **Your AI runs WordPress. You set the rules.**
 
 Connect your AI to WordPress over MCP. You decide how much control it gets: prior approval or fully automatic.
-A product by [TBA Digitals](https://tbadigitals.com) · [mcpress.tbadigitals.com](https://mcpress.tbadigitals.com)
 
 ## What it is
 

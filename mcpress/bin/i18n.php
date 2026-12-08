@@ -159,7 +159,7 @@ function mcpress_i18n_quote( $s ) {
 }
 
 function mcpress_i18n_pot( array $entries ) {
-	$out = "# Copyright (C) TBA Digitals\n# This file is distributed under the GPL-2.0-or-later.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: MCPress\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n\"X-Domain: mcpress\\n\"\n\n";
+	$out = "# Copyright (C) Tomas Buitrago\n# This file is distributed under the GPL-2.0-or-later.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: MCPress\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n\"X-Domain: mcpress\\n\"\n\n";
 	foreach ( $entries as $e ) {
 		if ( $e['comment'] ) {
 			$out .= '#. ' . $e['comment'] . "\n";
